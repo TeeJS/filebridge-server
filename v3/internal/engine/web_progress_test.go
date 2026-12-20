@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/TeeJS/filebridge/v3/internal/browserworker"
-	"github.com/TeeJS/filebridge/v3/internal/model"
+	"github.com/TeeJS/filebridge-server/v3/internal/browserworker"
+	"github.com/TeeJS/filebridge-server/v3/internal/model"
 )
 
 func TestAWebRunShowsWhatIsComingIn(t *testing.T) {

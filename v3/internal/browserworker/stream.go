@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/TeeJS/filebridge/v3/internal/pathguard"
+	"github.com/TeeJS/filebridge-server/v3/internal/pathguard"
 )
 
 // Handler receives every validated event of a task in order, the final "end" event

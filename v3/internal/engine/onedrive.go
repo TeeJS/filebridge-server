@@ -12,11 +12,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/TeeJS/filebridge/v3/internal/auth"
-	"github.com/TeeJS/filebridge/v3/internal/events"
-	"github.com/TeeJS/filebridge/v3/internal/model"
-	"github.com/TeeJS/filebridge/v3/internal/netguard"
-	"github.com/TeeJS/filebridge/v3/internal/store"
+	"github.com/TeeJS/filebridge-server/v3/internal/auth"
+	"github.com/TeeJS/filebridge-server/v3/internal/events"
+	"github.com/TeeJS/filebridge-server/v3/internal/model"
+	"github.com/TeeJS/filebridge-server/v3/internal/netguard"
+	"github.com/TeeJS/filebridge-server/v3/internal/store"
 	"golang.org/x/oauth2"
 )
 

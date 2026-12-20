@@ -2,7 +2,7 @@ name: FileBridge 3 checks
 
 on:
   push:
-    branches: ['codex/filebridge3-*', 'claude/filebridge3-*']
+    branches: [main]
     paths: ['v3/**', '.github/workflows/filebridge3-ci.yml']
   pull_request:
     paths: ['v3/**', '.github/workflows/filebridge3-ci.yml']

@@ -6,8 +6,8 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/TeeJS/filebridge/v3/internal/browserworker"
-	"github.com/TeeJS/filebridge/v3/internal/pathguard"
+	"github.com/TeeJS/filebridge-server/v3/internal/browserworker"
+	"github.com/TeeJS/filebridge-server/v3/internal/pathguard"
 	"golang.org/x/text/unicode/norm"
 )
 

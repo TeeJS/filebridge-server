@@ -7,9 +7,9 @@ import (
 	"math"
 	"time"
 
-	"github.com/TeeJS/filebridge/v3/internal/model"
-	"github.com/TeeJS/filebridge/v3/internal/store"
-	"github.com/TeeJS/filebridge/v3/internal/transfer"
+	"github.com/TeeJS/filebridge-server/v3/internal/model"
+	"github.com/TeeJS/filebridge-server/v3/internal/store"
+	"github.com/TeeJS/filebridge-server/v3/internal/transfer"
 )
 
 const restoredStateFault = "State was restored from a backup; review current storage and create fresh authorization."

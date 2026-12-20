@@ -21,8 +21,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/TeeJS/filebridge/v3/internal/pathguard"
-	"github.com/TeeJS/filebridge/v3/internal/quickxor"
+	"github.com/TeeJS/filebridge-server/v3/internal/pathguard"
+	"github.com/TeeJS/filebridge-server/v3/internal/quickxor"
 )
 
 // RootBinding names one enrollment of a destination root: its generation and the

@@ -5,11 +5,11 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/TeeJS/filebridge/v3/internal/drive"
-	"github.com/TeeJS/filebridge/v3/internal/model"
-	"github.com/TeeJS/filebridge/v3/internal/netguard"
-	"github.com/TeeJS/filebridge/v3/internal/onedrive"
-	"github.com/TeeJS/filebridge/v3/internal/store"
+	"github.com/TeeJS/filebridge-server/v3/internal/drive"
+	"github.com/TeeJS/filebridge-server/v3/internal/model"
+	"github.com/TeeJS/filebridge-server/v3/internal/netguard"
+	"github.com/TeeJS/filebridge-server/v3/internal/onedrive"
+	"github.com/TeeJS/filebridge-server/v3/internal/store"
 )
 
 // sourceAccount names the account record a job signs in with.

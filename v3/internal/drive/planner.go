@@ -16,10 +16,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/TeeJS/filebridge/v3/internal/model"
-	"github.com/TeeJS/filebridge/v3/internal/pathguard"
-	"github.com/TeeJS/filebridge/v3/internal/quickxor"
-	"github.com/TeeJS/filebridge/v3/internal/transfer"
+	"github.com/TeeJS/filebridge-server/v3/internal/model"
+	"github.com/TeeJS/filebridge-server/v3/internal/pathguard"
+	"github.com/TeeJS/filebridge-server/v3/internal/quickxor"
+	"github.com/TeeJS/filebridge-server/v3/internal/transfer"
 )
 
 type Copy struct {

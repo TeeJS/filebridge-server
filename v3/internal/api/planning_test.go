@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/TeeJS/filebridge/v3/internal/drive"
-	"github.com/TeeJS/filebridge/v3/internal/model"
+	"github.com/TeeJS/filebridge-server/v3/internal/drive"
+	"github.com/TeeJS/filebridge-server/v3/internal/model"
 )
 
 // slowSource hangs while listing until its request is cancelled or it is told to fail.

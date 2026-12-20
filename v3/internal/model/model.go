@@ -12,8 +12,8 @@ import (
 	"time"
 	_ "time/tzdata"
 
-	"github.com/TeeJS/filebridge/v3/internal/onedrivelink"
-	"github.com/TeeJS/filebridge/v3/internal/pathguard"
+	"github.com/TeeJS/filebridge-server/v3/internal/onedrivelink"
+	"github.com/TeeJS/filebridge-server/v3/internal/pathguard"
 	"github.com/robfig/cron/v3"
 )
 

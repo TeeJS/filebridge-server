@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/TeeJS/filebridge/v3/internal/auth"
-	"github.com/TeeJS/filebridge/v3/internal/engine"
+	"github.com/TeeJS/filebridge-server/v3/internal/auth"
+	"github.com/TeeJS/filebridge-server/v3/internal/engine"
 )
 
 const webLeaseCookie = "fb3_web_login"

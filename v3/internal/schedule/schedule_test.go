@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/TeeJS/filebridge/v3/internal/model"
+	"github.com/TeeJS/filebridge-server/v3/internal/model"
 )
 
 const denverName = "America/Denver"

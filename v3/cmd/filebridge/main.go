@@ -19,14 +19,14 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/TeeJS/filebridge/v3/internal/api"
-	"github.com/TeeJS/filebridge/v3/internal/auth"
-	"github.com/TeeJS/filebridge/v3/internal/browserworker"
-	"github.com/TeeJS/filebridge/v3/internal/engine"
-	"github.com/TeeJS/filebridge/v3/internal/model"
-	"github.com/TeeJS/filebridge/v3/internal/secrets"
-	"github.com/TeeJS/filebridge/v3/internal/store"
-	"github.com/TeeJS/filebridge/v3/internal/webui"
+	"github.com/TeeJS/filebridge-server/v3/internal/api"
+	"github.com/TeeJS/filebridge-server/v3/internal/auth"
+	"github.com/TeeJS/filebridge-server/v3/internal/browserworker"
+	"github.com/TeeJS/filebridge-server/v3/internal/engine"
+	"github.com/TeeJS/filebridge-server/v3/internal/model"
+	"github.com/TeeJS/filebridge-server/v3/internal/secrets"
+	"github.com/TeeJS/filebridge-server/v3/internal/store"
+	"github.com/TeeJS/filebridge-server/v3/internal/webui"
 )
 
 type rootFlags []string

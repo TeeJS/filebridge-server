@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const drive = require(path.join(root, 'drive.js'));
+const drive = require(path.join(root, 'v3/tools/legacy/drive.js'));
 const fixtureFile = path.join(root, 'v3/testdata/drive/plan-pilot.json');
 const suite = JSON.parse(await fs.readFile(fixtureFile, 'utf8'));
 JSON.parse(await fs.readFile(path.join(root, 'v3/testdata/web/pure-cases.json'), 'utf8'));

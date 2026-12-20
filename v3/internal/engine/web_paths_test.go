@@ -8,7 +8,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/TeeJS/filebridge/v3/internal/browserworker"
+	"github.com/TeeJS/filebridge-server/v3/internal/browserworker"
 )
 
 func vectorText(t *testing.T, value any) string {

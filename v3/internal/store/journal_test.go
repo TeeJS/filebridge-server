@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/TeeJS/filebridge/v3/internal/store"
-	"github.com/TeeJS/filebridge/v3/internal/transfer"
+	"github.com/TeeJS/filebridge-server/v3/internal/store"
+	"github.com/TeeJS/filebridge-server/v3/internal/transfer"
 )
 
 type interruptedJournal struct{ *store.Store }

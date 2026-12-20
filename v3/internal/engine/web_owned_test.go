@@ -10,10 +10,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/TeeJS/filebridge/v3/internal/auth"
-	"github.com/TeeJS/filebridge/v3/internal/browserworker"
-	"github.com/TeeJS/filebridge/v3/internal/model"
-	"github.com/TeeJS/filebridge/v3/internal/store"
+	"github.com/TeeJS/filebridge-server/v3/internal/auth"
+	"github.com/TeeJS/filebridge-server/v3/internal/browserworker"
+	"github.com/TeeJS/filebridge-server/v3/internal/model"
+	"github.com/TeeJS/filebridge-server/v3/internal/store"
 )
 
 var dropNumbers = []browserworker.CollectionNumber{{Prefix: "/drops/drop-", Label: "#"}, {Prefix: "/drops/extra-drop-", Label: "E"}}

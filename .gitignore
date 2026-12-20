@@ -1,24 +1,9 @@
-# dependencies
 node_modules/
-
-# build output
 dist/
-native/dpapi/build/
-shell/native/
-
-# local Azure Trusted Signing assets
-.signing/
-
-# logs and secrets
 *.log
-npm-debug.log*
 .env
-
-# OS / editor cruft
-Thumbs.db
-.DS_Store
 .vscode/
 .idea/
-
-# timestamped/.old backups
+Thumbs.db
+.DS_Store
 *.old

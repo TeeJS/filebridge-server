@@ -5,9 +5,9 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/TeeJS/filebridge/v3/internal/engine"
-	"github.com/TeeJS/filebridge/v3/internal/model"
-	"github.com/TeeJS/filebridge/v3/internal/transfer"
+	"github.com/TeeJS/filebridge-server/v3/internal/engine"
+	"github.com/TeeJS/filebridge-server/v3/internal/model"
+	"github.com/TeeJS/filebridge-server/v3/internal/transfer"
 )
 
 func TestRecoveryReviewHTTPIsOwnerOnlyVersionedAndRequiresConfirmation(t *testing.T) {

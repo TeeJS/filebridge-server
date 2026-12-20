@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/TeeJS/filebridge/v3/internal/auth"
-	"github.com/TeeJS/filebridge/v3/internal/model"
+	"github.com/TeeJS/filebridge-server/v3/internal/auth"
+	"github.com/TeeJS/filebridge-server/v3/internal/model"
 )
 
 func putRunFixture(t *testing.T, e *Engine, jobID, state string, created time.Time) string {
