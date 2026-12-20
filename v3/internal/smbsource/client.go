@@ -11,8 +11,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/TeeJS/filebridge/v3/internal/drive"
-	"github.com/TeeJS/filebridge/v3/internal/uncpath"
+	"github.com/TeeJS/filebridge-server/v3/internal/drive"
+	"github.com/TeeJS/filebridge-server/v3/internal/uncpath"
 )
 
 // Login is how FileBridge signs in to a server. User may be DOMAIN\name.

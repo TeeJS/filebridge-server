@@ -25,7 +25,7 @@ COPY --from=ui /src/internal/webui/dist internal/webui/dist
 # The published version (the release tag) is stamped in; a local build says 3.0.0-dev.
 ARG VERSION=3.0.0-dev
 RUN CGO_ENABLED=0 go build -trimpath \
-    -ldflags="-s -w -X github.com/TeeJS/filebridge/v3/internal/model.Version=${VERSION}" \
+    -ldflags="-s -w -X github.com/TeeJS/filebridge-server/v3/internal/model.Version=${VERSION}" \
     -o /out/filebridge ./cmd/filebridge
 
 FROM debian:stable-slim

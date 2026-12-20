@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/TeeJS/filebridge/v3/internal/auth"
-	"github.com/TeeJS/filebridge/v3/internal/engine"
+	"github.com/TeeJS/filebridge-server/v3/internal/auth"
+	"github.com/TeeJS/filebridge-server/v3/internal/engine"
 )
 
 // lostOutcomeLife is how long the answer to a dropped request is kept for a repeat.

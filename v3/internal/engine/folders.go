@@ -8,11 +8,11 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/TeeJS/filebridge/v3/internal/auth"
-	"github.com/TeeJS/filebridge/v3/internal/drive"
-	"github.com/TeeJS/filebridge/v3/internal/model"
-	"github.com/TeeJS/filebridge/v3/internal/pathguard"
-	"github.com/TeeJS/filebridge/v3/internal/store"
+	"github.com/TeeJS/filebridge-server/v3/internal/auth"
+	"github.com/TeeJS/filebridge-server/v3/internal/drive"
+	"github.com/TeeJS/filebridge-server/v3/internal/model"
+	"github.com/TeeJS/filebridge-server/v3/internal/pathguard"
+	"github.com/TeeJS/filebridge-server/v3/internal/store"
 )
 
 // maxFolders bounds one listing; a folder with more says so instead of stalling the page.

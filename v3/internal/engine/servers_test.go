@@ -7,11 +7,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/TeeJS/filebridge/v3/internal/auth"
-	"github.com/TeeJS/filebridge/v3/internal/drive"
-	"github.com/TeeJS/filebridge/v3/internal/model"
-	"github.com/TeeJS/filebridge/v3/internal/smbsource"
-	"github.com/TeeJS/filebridge/v3/internal/store"
+	"github.com/TeeJS/filebridge-server/v3/internal/auth"
+	"github.com/TeeJS/filebridge-server/v3/internal/drive"
+	"github.com/TeeJS/filebridge-server/v3/internal/model"
+	"github.com/TeeJS/filebridge-server/v3/internal/smbsource"
+	"github.com/TeeJS/filebridge-server/v3/internal/store"
 )
 
 func TestAServerIsSignedInToOnceForAllItsJobs(t *testing.T) {

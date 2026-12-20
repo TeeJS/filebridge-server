@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/TeeJS/filebridge/v3/internal/engine"
+	"github.com/TeeJS/filebridge-server/v3/internal/engine"
 )
 
 func TestNotificationRouteOwnerAndBodyValidation(t *testing.T) {

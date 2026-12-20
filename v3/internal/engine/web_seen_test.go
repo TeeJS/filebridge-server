@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/TeeJS/filebridge/v3/internal/auth"
-	"github.com/TeeJS/filebridge/v3/internal/browserworker"
-	"github.com/TeeJS/filebridge/v3/internal/model"
-	"github.com/TeeJS/filebridge/v3/internal/store"
+	"github.com/TeeJS/filebridge-server/v3/internal/auth"
+	"github.com/TeeJS/filebridge-server/v3/internal/browserworker"
+	"github.com/TeeJS/filebridge-server/v3/internal/model"
+	"github.com/TeeJS/filebridge-server/v3/internal/store"
 )
 
 func putSeenFixture(t *testing.T, e *Engine, scope, item string) SeenEntryVersion {

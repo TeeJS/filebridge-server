@@ -2,7 +2,7 @@
 // no call that changes anything there.
 package onedrive
 
-import "github.com/TeeJS/filebridge/v3/internal/onedrivelink"
+import "github.com/TeeJS/filebridge-server/v3/internal/onedrivelink"
 
 const separator = onedrivelink.Separator
 

@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/TeeJS/filebridge/v3/internal/auth"
-	"github.com/TeeJS/filebridge/v3/internal/model"
-	"github.com/TeeJS/filebridge/v3/internal/store"
+	"github.com/TeeJS/filebridge-server/v3/internal/auth"
+	"github.com/TeeJS/filebridge-server/v3/internal/model"
+	"github.com/TeeJS/filebridge-server/v3/internal/store"
 )
 
 func scheduledJob(t *testing.T, autonomous bool) (*Engine, auth.Principal, model.Job, time.Time) {

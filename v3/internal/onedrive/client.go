@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/TeeJS/filebridge/v3/internal/drive"
+	"github.com/TeeJS/filebridge-server/v3/internal/drive"
 )
 
 const defaultBase = "https://graph.microsoft.com/v1.0"

@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/TeeJS/filebridge/v3/internal/transfer"
+	"github.com/TeeJS/filebridge-server/v3/internal/transfer"
 )
 
 // Put implements transfer.Journal with a durable SQLite transaction per intent

@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/TeeJS/filebridge/v3/internal/secrets"
+	"github.com/TeeJS/filebridge-server/v3/internal/secrets"
 )
 
 func TestFirstStartCreatesEverythingOnceAndNeverRepairsPartialState(t *testing.T) {

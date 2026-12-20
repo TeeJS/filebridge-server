@@ -11,8 +11,8 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/TeeJS/filebridge/v3/internal/model"
-	"github.com/TeeJS/filebridge/v3/internal/store"
+	"github.com/TeeJS/filebridge-server/v3/internal/model"
+	"github.com/TeeJS/filebridge-server/v3/internal/store"
 )
 
 var ErrUnauthorized = errors.New("sign in with a valid access token")

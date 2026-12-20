@@ -16,10 +16,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/TeeJS/filebridge/v3/internal/engine"
-	"github.com/TeeJS/filebridge/v3/internal/model"
-	"github.com/TeeJS/filebridge/v3/internal/secrets"
-	"github.com/TeeJS/filebridge/v3/internal/store"
+	"github.com/TeeJS/filebridge-server/v3/internal/engine"
+	"github.com/TeeJS/filebridge-server/v3/internal/model"
+	"github.com/TeeJS/filebridge-server/v3/internal/secrets"
+	"github.com/TeeJS/filebridge-server/v3/internal/store"
 )
 
 type backupManifest struct {

@@ -12,7 +12,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/TeeJS/filebridge/v3/internal/store"
+	"github.com/TeeJS/filebridge-server/v3/internal/store"
 )
 
 // SessionLife is how long a sign-in lasts. Using it renews it, at most once a day.

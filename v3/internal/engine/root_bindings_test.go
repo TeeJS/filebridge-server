@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/TeeJS/filebridge/v3/internal/model"
-	"github.com/TeeJS/filebridge/v3/internal/store"
-	"github.com/TeeJS/filebridge/v3/internal/transfer"
+	"github.com/TeeJS/filebridge-server/v3/internal/model"
+	"github.com/TeeJS/filebridge-server/v3/internal/store"
+	"github.com/TeeJS/filebridge-server/v3/internal/transfer"
 )
 
 func restartRootEngine(t *testing.T, e *Engine) *Engine {

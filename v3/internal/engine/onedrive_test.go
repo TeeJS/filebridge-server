@@ -12,8 +12,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/TeeJS/filebridge/v3/internal/model"
-	"github.com/TeeJS/filebridge/v3/internal/store"
+	"github.com/TeeJS/filebridge-server/v3/internal/model"
+	"github.com/TeeJS/filebridge-server/v3/internal/store"
 )
 
 // microsoft answers for the sign-in, Graph and a download server, without a network.

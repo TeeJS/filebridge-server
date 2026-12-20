@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/TeeJS/filebridge/v3/internal/drive"
+	"github.com/TeeJS/filebridge-server/v3/internal/drive"
 )
 
 var written = time.Date(2026, 12, 1, 10, 0, 0, 123456700, time.UTC)
