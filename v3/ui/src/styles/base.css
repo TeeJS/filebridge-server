@@ -261,3 +261,5 @@ dl.facts dd { margin: 0; overflow-wrap: anywhere; }
   table.stack tr:last-child { border-bottom: none; }
   table.stack td { display: block; border: none; padding: 0.25rem 1rem; }
 }
+.signin-link { color: inherit; text-decoration: underline; }
+.panel.pointed { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }

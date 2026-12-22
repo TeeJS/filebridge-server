@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ApiFailure, errorFields, errorMessage, isAbort } from '../api/client'
 import { api } from '../api/endpoints'
@@ -15,6 +15,20 @@ import { canWrite } from '../stores/session'
 const route = useRoute()
 
 const accounts = ref<Account[] | null>(null)
+/** The account a "Sign-in required" link pointed at. */
+const pointed = computed(() => (typeof route.query.account === 'string' ? route.query.account : ''))
+let shown = ''
+
+/** Brings that account into view with its sign-in button ready, once per link. */
+async function showPointed(): Promise<void> {
+  if (pointed.value === shown || !accounts.value) return
+  await nextTick()
+  const panel = document.getElementById(`account-${pointed.value}`)
+  if (!panel) return
+  shown = pointed.value
+  panel.scrollIntoView({ block: 'start' })
+  panel.querySelector('button')?.focus()
+}
 const error = ref('')
 /** The outcome of a Google sign-in that returned to this tab; cleared by the next action. */
 const googleError = ref(googleFailure(route.query.googleError) ?? '')
@@ -303,6 +317,7 @@ watch(() => data.tick, () => {
   fillGoogle()
   void load()
 })
+watch([pointed, accounts], () => void showPointed())
 onMounted(() => {
   fillGoogle()
   void load()
@@ -368,8 +383,10 @@ onMounted(() => {
 
     <div
       v-for="account in (accounts ?? []).filter((item) => item.provider !== 'onedrive')"
+      :id="'account-' + account.id"
       :key="account.id"
       class="panel"
+      :class="{ pointed: pointed === account.id }"
     >
       <div
         class="page-head"
@@ -520,6 +537,8 @@ onMounted(() => {
 
     <OneDrivePanel
       v-if="accounts && (canWrite || accounts.some((item) => item.provider === 'onedrive'))"
+      id="account-onedrive"
+      :class="{ pointed: pointed === 'onedrive' }"
       :account="accounts.find((item) => item.provider === 'onedrive') ?? null"
       @changed="load"
     />

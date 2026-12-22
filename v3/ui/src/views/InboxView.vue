@@ -6,6 +6,7 @@ import { api } from '../api/endpoints'
 import type { Account, InboxItem, LoginSession, Proposal, RecoveryIssue } from '../api/types'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import ProposalPanel from '../components/ProposalPanel.vue'
+import SignInLink from '../components/SignInLink.vue'
 import { formatBytes, formatCount, formatDateTime, runStateText } from '../lib/format'
 import { data, refresh, scheduleRefresh } from '../stores/data'
 import { canWrite } from '../stores/session'
@@ -278,7 +279,9 @@ async function recordReview(): Promise<void> {
               {{ account.label }}
             </div>
             <div class="sub">
-              {{ account.message ?? 'The site sign-in has ended.' }}
+              <SignInLink :account-id="account.id">
+                {{ account.message ?? 'The site sign-in has ended.' }}
+              </SignInLink>
             </div>
           </div>
           <template v-if="canWrite">
@@ -341,10 +344,26 @@ async function recordReview(): Promise<void> {
               </td>
               <td>{{ formatDateTime(run.finishedAt ?? run.createdAt) }}</td>
               <td class="tone-bad">
-                {{ runStateText(run.state) }}
+                <SignInLink
+                  v-if="run.state === 'needs_login'"
+                  :job-id="run.jobId"
+                >
+                  {{ runStateText(run.state) }}
+                </SignInLink>
+                <template v-else>
+                  {{ runStateText(run.state) }}
+                </template>
               </td>
               <td class="wrap">
-                {{ run.error ?? '' }}
+                <SignInLink
+                  v-if="run.state === 'needs_login'"
+                  :job-id="run.jobId"
+                >
+                  {{ run.error ?? '' }}
+                </SignInLink>
+                <template v-else>
+                  {{ run.error ?? '' }}
+                </template>
               </td>
               <td v-if="canWrite">
                 <div class="actions">
