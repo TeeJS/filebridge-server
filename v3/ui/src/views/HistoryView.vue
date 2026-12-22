@@ -5,6 +5,7 @@ import { errorMessage } from '../api/client'
 import { api } from '../api/endpoints'
 import type { Page, Run, RunState } from '../api/types'
 import PagerBar from '../components/PagerBar.vue'
+import SignInLink from '../components/SignInLink.vue'
 import { formatBytes, formatDateTime, runStateText, runStateTone } from '../lib/format'
 import { data } from '../stores/data'
 
@@ -120,7 +121,15 @@ onMounted(load)
               <td><RouterLink :to="{ name: 'run', params: { id: run.id } }">{{ run.jobName }}</RouterLink></td>
               <td>{{ formatDateTime(run.startedAt ?? run.createdAt) }}</td>
               <td :class="'tone-' + runStateTone(run.state)">
-                {{ runStateText(run.state) }}
+                <SignInLink
+                  v-if="run.state === 'needs_login'"
+                  :job-id="run.jobId"
+                >
+                  {{ runStateText(run.state) }}
+                </SignInLink>
+                <template v-else>
+                  {{ runStateText(run.state) }}
+                </template>
               </td>
               <td>{{ run.trigger === 'schedule' ? 'Schedule' : run.trigger === 'agent' ? 'Agent' : 'By hand' }}</td>
               <td class="num">

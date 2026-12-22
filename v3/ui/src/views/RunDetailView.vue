@@ -6,6 +6,7 @@ import { api } from '../api/endpoints'
 import type { FileOutcome, RunDetail } from '../api/types'
 import PagerBar from '../components/PagerBar.vue'
 import PathText from '../components/PathText.vue'
+import SignInLink from '../components/SignInLink.vue'
 import { formatBytes, formatDateTime, isActive, runStateText, runStateTone } from '../lib/format'
 import type { Tone } from '../lib/format'
 import { data, scheduleRefresh } from '../stores/data'
@@ -92,7 +93,15 @@ onBeforeUnmount(() => {
           v-if="run"
           :class="'tone-' + runStateTone(run.state)"
         >
-          {{ runStateText(run.state) }}
+          <SignInLink
+            v-if="run.state === 'needs_login'"
+            :job-id="run.jobId"
+          >
+            {{ runStateText(run.state) }}
+          </SignInLink>
+          <template v-else>
+            {{ runStateText(run.state) }}
+          </template>
         </p>
       </div>
       <div class="actions">
@@ -130,7 +139,15 @@ onBeforeUnmount(() => {
         v-if="run.error"
         class="notice bad"
       >
-        {{ run.error }}
+        <SignInLink
+          v-if="run.state === 'needs_login'"
+          :job-id="run.jobId"
+        >
+          {{ run.error }}
+        </SignInLink>
+        <template v-else>
+          {{ run.error }}
+        </template>
       </div>
       <div
         v-if="run.issues.length > 0"

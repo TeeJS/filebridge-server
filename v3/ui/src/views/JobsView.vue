@@ -6,6 +6,7 @@ import type { Job, LoginSession, PreviewActivity } from '../api/types'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import ImportJobsDialog from '../components/ImportJobsDialog.vue'
 import PathText from '../components/PathText.vue'
+import SignInLink from '../components/SignInLink.vue'
 import {
   destinationText,
   formatDate,
@@ -303,10 +304,13 @@ async function confirmDelete(): Promise<void> {
                 v-if="activityOf(job)"
                 role="status"
               >{{ activityOf(job)?.phase }}…</span>
-              <span
+              <SignInLink
                 v-else-if="job.needsLogin"
                 class="tone-warn"
-              >Sign-in required</span>
+                :job-id="job.id"
+              >
+                Sign-in required
+              </SignInLink>
               <RouterLink
                 v-else-if="job.lastRun"
                 class="nowrap"
