@@ -29,6 +29,9 @@ To run a job as it is, do the same without `sourceUrl` and `issueMonth`.
 ## What the result means
 
 - `succeeded` with 0 files: everything was there already. That is a success, not a fault.
+- `moved` above 0: files the server already had were moved to the folder the source now
+  lists them in, instead of being downloaded again. That is normal for a job that keeps
+  each file once. `files` counts downloads only.
 - `failed`: some files did not arrive. Those that did are complete and kept. `outcomes`
   says which failed and why. Running the job again gets only what is missing.
 - `needs_login`: the owner must sign in again under Accounts. Tell them; you cannot do it.

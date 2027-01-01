@@ -29,6 +29,10 @@ export interface JobDraft {
   subfolderFromSource: boolean
   /** Save Google documents as PDF or Excel files instead of skipping them. */
   exportGoogle?: boolean
+  /** Google Drive only: a file the job already has is moved or left out, not downloaded again. */
+  keepOnce?: boolean
+  /** Names of the top folders that hold files only until they are filed elsewhere, such as "### *". */
+  holdingFolders?: string[]
   include: string[]
   exclude: string[]
   /** IDs of saved pattern groups that apply on top of include and exclude. */
@@ -51,13 +55,31 @@ export interface Root { id: string; label: string; path: string; available?: boo
 export interface FilterGroup { id: string; name: string; patterns: string[] }
 export interface FolderList { rootId: string; path: string; folders: { name: string; usable: boolean }[]; truncated: boolean }
 export interface Issue { path?: string; code: string; message: string; blocking: boolean }
-export interface PreviewAction { relativePath: string; action: 'download' | 'unchanged' | 'skip'; reason: string; bytes: number | null; overwrites: boolean }
+export interface PreviewAction {
+  relativePath: string
+  action: 'download' | 'unchanged' | 'skip' | 'move'
+  reason: string
+  bytes: number | null
+  overwrites: boolean
+  /** Where a file to be moved is now. */
+  from?: string
+}
 export interface Preview {
   id: string
   jobId: string
   revision: number
   createdAt: string
-  counts: { files: number | null; bytes: number | null; overwrites: number | null; deletions: 0; unchanged: number }
+  counts: {
+    files: number | null
+    bytes: number | null
+    overwrites: number | null
+    deletions: 0
+    unchanged: number
+    /** Files the job already has that go to another folder. */
+    moves?: number
+    /** Files left out because the job already has them. */
+    duplicates?: number
+  }
   actions: Page<PreviewAction>
   issues: Issue[]
 }
@@ -82,7 +104,7 @@ export interface Proposal {
 }
 export interface PreviewRequest { expectedRevision: number; requestId: string; sourceUrl?: string; issueMonth?: string; relativeDestination?: string }
 export interface Progress { phase: string; relativePath?: string; filesDone: number; filesTotal: number | null; bytesDone: number; bytesTotal: number | null; bytesPerSecond: number }
-export interface FileOutcome { relativePath: string; state: 'downloaded' | 'unchanged' | 'skipped' | 'failed'; bytes: number; sha256?: string; message?: string }
+export interface FileOutcome { relativePath: string; state: 'downloaded' | 'unchanged' | 'skipped' | 'failed' | 'moved'; bytes: number; sha256?: string; message?: string; from?: string }
 export interface Run {
   id: string
   jobId: string
@@ -96,6 +118,8 @@ export interface Run {
   finishedAt?: string
   files: number
   bytes: number
+  /** Files the job already had that went to another folder. */
+  moved?: number
   progress?: Progress
   error?: string
   warnings: string[]

@@ -32,6 +32,8 @@ interface FormState {
   compare: Compare
   subfolderFromSource: boolean
   exportGoogle: boolean
+  keepOnce: boolean
+  holdingFolders: string
   include: string
   exclude: string
   includeGroups: string[]
@@ -65,6 +67,8 @@ const form = reactive<FormState>({
   compare: { mode: 'changed', time: true, size: true, content: false, newerOnly: false },
   subfolderFromSource: false,
   exportGoogle: false,
+  keepOnce: false,
+  holdingFolders: '### *',
   include: '',
   exclude: '',
   includeGroups: [],
@@ -106,6 +110,8 @@ function fill(job: Job): void {
   form.compare = { ...job.compare }
   form.subfolderFromSource = job.subfolderFromSource
   form.exportGoogle = job.exportGoogle === true
+  form.keepOnce = job.keepOnce === true
+  form.holdingFolders = (job.holdingFolders ?? ['### *']).join('\n')
   form.include = job.include.join('\n')
   form.exclude = job.exclude.join('\n')
   form.includeGroups = [...(job.includeGroups ?? [])]
@@ -146,6 +152,10 @@ function buildDraft(): JobDraft {
   }
   if (form.issueMonth !== '') draft.issueMonth = form.issueMonth
   if (form.provider === 'drive' && form.exportGoogle) draft.exportGoogle = true
+  if (form.provider === 'drive' && form.keepOnce) {
+    draft.keepOnce = true
+    draft.holdingFolders = splitLines(form.holdingFolders)
+  }
   if (form.provider === 'web') {
     draft.web = { ruleId: form.ruleId }
     if (form.maxItems !== '') draft.web.maxItems = Number(form.maxItems)
@@ -779,6 +789,36 @@ onMounted(async () => {
             type="checkbox"
             :disabled="readOnly"
           > Only when the source is newer</label>
+        </div>
+        <div
+          v-if="form.provider === 'drive'"
+          class="field"
+        >
+          <label class="check"><input
+            v-model="form.keepOnce"
+            type="checkbox"
+            :disabled="readOnly"
+          > Keep each file once</label>
+          <span class="hint">A file this job already has is not downloaded a second time. When the source files it in
+            another folder, it is moved there. Files are compared by content, never by name.</span>
+        </div>
+        <div
+          v-if="form.provider === 'drive' && form.keepOnce"
+          class="field"
+        >
+          <label for="job-holding">Holding folders</label>
+          <textarea
+            id="job-holding"
+            v-model="form.holdingFolders"
+            spellcheck="false"
+            :disabled="readOnly"
+          />
+          <span class="hint">Folders at the top of the source that hold files only until they are filed in another
+            folder. One name per line. # is any digit and * is any text, so ### * matches "057 Rewards".</span>
+          <span
+            v-if="fields.holdingFolders"
+            class="error"
+          >{{ fields.holdingFolders }}</span>
         </div>
       </fieldset>
 

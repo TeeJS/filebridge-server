@@ -221,6 +221,9 @@ async function recordReview(): Promise<void> {
             </div>
             <div class="sub">
               {{ formatCount(proposal.preview.counts.files) }} files · {{ formatBytes(proposal.preview.counts.bytes) }} ·
+              <template v-if="proposal.preview.counts.moves">
+                {{ formatCount(proposal.preview.counts.moves) }} to move ·
+              </template>
               proposed by {{ proposal.proposer }} · {{ formatDateTime(proposal.createdAt) }}
             </div>
           </div>
