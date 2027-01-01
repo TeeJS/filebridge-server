@@ -139,6 +139,8 @@ Copy action: `{ op: "copy", rel, size, mtimeMs, driveId, reason }`.
 - "Present remotely" = lower-cased relative paths of listed folders, files, natives and unfollowed shortcuts.
 - Excluded destination entries are never deleted. Names ending `.~fsync-old` or `.~fsync-dl` are never deleted.
 
+**3.0 (2027-01-01, agreed with T.J.):** 2.0 had no equivalent of the job setting `keepOnce`. With it, a new file (no file at its destination path) that has a Drive md5 is not always a copy. Outside a holding folder (a top-level source folder matching `holdingFolders`) it becomes a move of a held file with the same md5, taken from a holding folder or from a path the source no longer lists; inside one it is left out when any held file, or any copy or move of the same plan, has that md5. A held file at a path the source lists, or below a source folder that was filtered or could not be listed, is never moved. Exported Google documents and files without an md5 are planned as before.
+
 ### 4.7 Exports (L)
 
 **3.0 (2026-12-15, agreed with T.J.):** the job setting `exportGoogle` saves Docs, Slides and Drawings as PDF and Sheets as Excel. Comparison is always by time, and a document over 10 MB is a skipped outcome, not an error. What follows is 2.0.

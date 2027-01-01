@@ -621,11 +621,10 @@ func (e *Engine) execute(parent context.Context, id string) (retryLater bool) {
 	consecutive := 0
 	stoppedEarly := false
 	needsLogin := false
-	for _, copy := range plan.Copies {
-		if ctx.Err() != nil {
-			break
-		}
-		if err = e.State.Update(ctx, func(tx *store.Tx) error {
+	// announce names the next file before it is touched, and refuses it when the run
+	// was cancelled or is no longer allowed.
+	announce := func(relativePath string) error {
+		return e.State.Update(ctx, func(tx *store.Tx) error {
 			latest, err := tx.Get(ctx, "run", id)
 			if err != nil {
 				return err
@@ -643,7 +642,7 @@ func (e *Engine) execute(parent context.Context, id string) (retryLater bool) {
 			// Announce the next file before opening its source. Counters still
 			// describe only verified, published files recorded by recordOutcome.
 			if current.View.Progress != nil {
-				current.View.Progress.RelativePath = copy.RelativePath
+				current.View.Progress.RelativePath = relativePath
 			}
 			next, err := store.Encode("run", id, current)
 			if err != nil {
@@ -653,7 +652,19 @@ func (e *Engine) execute(parent context.Context, id string) (retryLater bool) {
 			next.State = latest.State
 			_, err = tx.Put(ctx, next, latest.Version)
 			return err
-		}); err != nil {
+		})
+	}
+	// Files the job already holds are moved first. One that cannot be moved is
+	// downloaded with the others instead, and the held file stays where it is.
+	copies, err := e.moveHeld(ctx, cancel, run, plan.Moves, plan.Copies, writer, announce, &failures)
+	if err != nil {
+		return e.finish(closing, id, "failed", "Could not record the file result; restart to reconcile the durable journal.") != nil
+	}
+	for _, copy := range copies {
+		if ctx.Err() != nil {
+			break
+		}
+		if err = announce(copy.RelativePath); err != nil {
 			if errors.Is(err, context.Canceled) {
 				cancel()
 				break
@@ -816,8 +827,14 @@ func (e *Engine) recordOutcome(ctx context.Context, id string, value model.FileO
 			run.View.Files++
 			run.View.Bytes += value.Bytes
 		}
+		if previous.State == "moved" {
+			run.View.Moved--
+		}
+		if value.State == "moved" {
+			run.View.Moved++
+		}
 		if run.View.Progress != nil {
-			run.View.Progress.FilesDone = run.View.Files
+			run.View.Progress.FilesDone = run.View.Files + run.View.Moved
 			run.View.Progress.BytesDone = run.View.Bytes
 			run.View.Progress.RelativePath = value.RelativePath
 		}
@@ -921,6 +938,11 @@ func (e *Engine) recoverRuns(ctx context.Context) error {
 			}
 			if intent.Outcome == "committed" && intent.State == "cleaned" {
 				if err = e.recordOutcome(ctx, r.ID, model.FileOutcome{RelativePath: intent.RelativePath, State: "downloaded", Bytes: intent.Bytes, SHA256: intent.SHA256}); err != nil {
+					return err
+				}
+			}
+			if intent.Outcome == "moved" && intent.State == "cleaned" {
+				if err = e.recordOutcome(ctx, r.ID, movedOutcome(intent.From, intent.RelativePath, intent.Bytes)); err != nil {
 					return err
 				}
 			}

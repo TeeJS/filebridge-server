@@ -40,6 +40,10 @@ type Plan struct {
 	Actions               []model.PreviewAction
 	Unchanged, Filtered   int
 	Skips, Errors         []Note
+	// Moves and Duplicates are only set for a job that keeps each file once: held files
+	// that go to another folder, and the number of files left out because they are held.
+	Moves      []Move
+	Duplicates int
 }
 
 // Fold deliberately uses Unicode case folding after NFC on every platform. This
@@ -78,6 +82,7 @@ func PlanDrive(ctx context.Context, source Source, root *os.Root, job model.JobD
 		return p, err
 	}
 	include, exclude := compileGlobs(job.Include), compileGlobs(job.Exclude)
+	keep := newOnce(job, p.Destination)
 	existingName := nameResolver(root)
 	total, folders, files := 0, 0, 0
 	report := progressFrom(ctx)
@@ -106,6 +111,7 @@ func PlanDrive(ctx context.Context, source Source, root *os.Root, job model.JobD
 			p.Errors = append(p.Errors, Note{Path: relative, Code: "list-failed", Message: err.Error()})
 			return nil
 		}
+		keep.openedFolder(path.Join(p.Destination, relative))
 		unique := map[string]bool{}
 		groups := map[string][]File{}
 		names := map[string]string{}
@@ -123,6 +129,12 @@ func PlanDrive(ctx context.Context, source Source, root *os.Root, job model.JobD
 			}
 			name := pathguard.DriveName(entry.Name)
 			rel := path.Join(relative, name)
+			// Noted before anything can leave the entry out: a file held at a path the
+			// source lists, or below a folder that is not read, is never moved away.
+			if entry.MIME == FolderMIME || entry.MIME == ShortcutMIME {
+				keep.sawFolder(path.Join(p.Destination, rel))
+			}
+			keep.sawFile(path.Join(p.Destination, rel))
 			if entry.MIME == ShortcutMIME {
 				if matches(exclude, name, rel) {
 					p.Filtered++
@@ -157,6 +169,7 @@ func PlanDrive(ctx context.Context, source Source, root *os.Root, job model.JobD
 				entry = exported(entry)
 				name = pathguard.DriveName(entry.Name)
 				rel = path.Join(relative, name)
+				keep.sawFile(path.Join(p.Destination, rel))
 			}
 			if strings.HasPrefix(entry.MIME, "application/vnd.google-apps.") && entry.MIME != FolderMIME {
 				message := "This exists online only, so there is no file to download."
@@ -212,6 +225,7 @@ func PlanDrive(ctx context.Context, source Source, root *os.Root, job model.JobD
 			}
 			files++
 			report(folders, files, rel)
+			keep.sawFile(target)
 			if target, err = existingName(target); err != nil {
 				p.Errors = append(p.Errors, Note{Path: rel, Code: "conflict", Message: err.Error()})
 				continue
@@ -267,13 +281,18 @@ func PlanDrive(ctx context.Context, source Source, root *os.Root, job model.JobD
 					continue
 				}
 			}
+			if keep != nil && info == nil && size != nil && entry.MD5 != "" && entry.Export == "" {
+				keep.wanted = append(keep.wanted, wanted{copy: len(p.Copies), action: len(p.Actions)})
+			}
 			p.Copies = append(p.Copies, Copy{RelativePath: target, File: entry, Destination: before, Reason: reason})
 			p.Actions = append(p.Actions, model.PreviewAction{RelativePath: target, Action: "download", Reason: reason, Bytes: size, Overwrites: before.Exists})
 		}
 		return nil
 	}
-	err = walk(item, "", map[string]bool{}, 0)
-	return p, err
+	if err = walk(item, "", map[string]bool{}, 0); err != nil {
+		return p, err
+	}
+	return p, keep.settle(ctx, root, &p)
 }
 
 // followShortcut returns what a shortcut inside the source folder points at, under the
@@ -573,7 +592,7 @@ func (p Plan) Counts() model.Counts {
 	if known {
 		byteCount = &bytes
 	}
-	return model.Counts{Files: &files, Bytes: byteCount, Overwrites: &overwrites, Unchanged: p.Unchanged}
+	return model.Counts{Files: &files, Bytes: byteCount, Overwrites: &overwrites, Unchanged: p.Unchanged, Moves: len(p.Moves), Duplicates: p.Duplicates}
 }
 func (p Plan) Summary() string {
 	return fmt.Sprintf("%d files to download, %d unchanged, %d conflicts/errors", len(p.Copies), p.Unchanged, len(p.Errors))

@@ -636,6 +636,14 @@ func (e *Engine) DeleteJob(ctx context.Context, p auth.Principal, id string, exp
 				return fail("revision_conflict", "Cancel or finish the run before removing this job.")
 			}
 		}
+		// What the job remembered about the files at its destination goes with it.
+		if sums, err := tx.Get(ctx, sumsKind, id); err == nil {
+			if err = tx.Delete(ctx, sumsKind, id, sums.Version); err != nil {
+				return err
+			}
+		} else if !errors.Is(err, store.ErrNotFound) {
+			return err
+		}
 		r.State = "deleted"
 		_, err = tx.Put(ctx, r, r.Version)
 		return err

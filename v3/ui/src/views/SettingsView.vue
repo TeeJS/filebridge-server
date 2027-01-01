@@ -342,7 +342,10 @@ onMounted(() => {
           <dt>Signed in as</dt>
           <dd>{{ session.info?.name }} ({{ session.info?.role }})</dd>
           <dt>Deleting files</dt>
-          <dd>Off. FileBridge only copies; it never deletes at the destination.</dd>
+          <dd>
+            Off. FileBridge never deletes a file at the destination. A job set to keep each file once can move a
+            file it already has to another folder.
+          </dd>
           <dt>Browser worker</dt>
           <dd>{{ data.config.workerAvailable ? 'Running' : 'Not running' }}</dd>
         </dl>

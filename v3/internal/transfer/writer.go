@@ -53,6 +53,11 @@ type Intent struct {
 	Fault        string    `json:"fault,omitempty"`
 	UpdatedAt    time.Time `json:"updatedAt"`
 
+	// Op is "move" for a file that is given another path; RelativePath is the new
+	// path and From the old one. It is empty for a download.
+	Op   string `json:"op,omitempty"`
+	From string `json:"from,omitempty"`
+
 	// RootBinding is the enrollment the write was made under. Recovery acts only
 	// while it is still the root's active one. Records from before bindings have none.
 	RootBinding RootBinding `json:"rootBinding"`
@@ -134,6 +139,8 @@ type Writer struct {
 	warnedDirectorySync atomic.Bool
 	// Fault-injection seam for filesystem capability and publication tests.
 	rename func(*os.Root, string, string) error
+	link   func(*os.Root, string, string) error
+	remove func(*os.Root, string) error
 }
 
 // pathLocks lets one write at a time have a destination path.
@@ -541,6 +548,9 @@ func (w *Writer) Recover(ctx context.Context, rootID string) []error {
 func (w *Writer) recoverOne(ctx context.Context, i *Intent) error {
 	if !validDigest(i.ID, 16) || i.ID != strings.ToLower(i.ID) || pathguard.Relative(i.RelativePath) != nil {
 		return errors.New("invalid recovery record")
+	}
+	if i.Op == "move" {
+		return w.recoverMove(ctx, i)
 	}
 	publicationPossible := i.State == "replacing" || i.State == "preserved" || i.State == "committed" || i.Outcome == "committed"
 	var current Destination

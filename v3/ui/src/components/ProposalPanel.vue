@@ -53,6 +53,7 @@ const statusText = computed(() => {
 function actionText(action: PreviewAction): string {
   if (action.action === 'download') return action.overwrites ? 'Replace' : 'Download'
   if (action.action === 'unchanged') return 'Unchanged'
+  if (action.action === 'move') return 'Move'
   return 'Skip'
 }
 
@@ -146,6 +147,18 @@ async function reject(): Promise<void> {
       <div class="stat">
         <b>{{ formatCount(counts.unchanged) }}</b><span>Unchanged</span>
       </div>
+      <div
+        v-if="counts.moves || counts.duplicates"
+        class="stat"
+      >
+        <b>{{ formatCount(counts.moves ?? 0) }}</b><span>Moved, not downloaded</span>
+      </div>
+      <div
+        v-if="counts.moves || counts.duplicates"
+        class="stat"
+      >
+        <b>{{ formatCount(counts.duplicates ?? 0) }}</b><span>Left out, already here</span>
+      </div>
       <div class="stat">
         <b>{{ counts.deletions }}</b><span>Deleted (copy only)</span>
       </div>
@@ -238,8 +251,14 @@ async function reject(): Promise<void> {
           >
             <td class="path-cell mono">
               <PathText :path="item.relativePath" />
+              <div
+                v-if="item.from"
+                class="sub"
+              >
+                <PathText :path="'from ' + item.from" />
+              </div>
             </td>
-            <td :class="item.overwrites ? 'tone-warn' : item.action === 'download' ? 'tone-info' : 'tone-muted'">
+            <td :class="item.overwrites ? 'tone-warn' : item.action === 'download' || item.action === 'move' ? 'tone-info' : 'tone-muted'">
               {{ actionText(item) }}
             </td>
             <td class="wrap">

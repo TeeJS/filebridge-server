@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net/url"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 	_ "time/tzdata"
@@ -109,10 +110,20 @@ type JobDraft struct {
 	Include      []string `json:"include"`
 	Exclude      []string `json:"exclude"`
 	// IDs of saved pattern groups whose patterns apply on top of Include and Exclude.
-	IncludeGroups []string    `json:"includeGroups,omitempty"`
-	ExcludeGroups []string    `json:"excludeGroups,omitempty"`
-	Web           *WebOptions `json:"web,omitempty"`
+	IncludeGroups []string `json:"includeGroups,omitempty"`
+	ExcludeGroups []string `json:"excludeGroups,omitempty"`
+	// KeepOnce stops a folder job from storing a file it already holds a second time.
+	// A file the source lists again inside a holding folder is left out. A file it now
+	// lists outside one is moved there from the place it was kept.
+	KeepOnce bool `json:"keepOnce,omitempty"`
+	// HoldingFolders are folder-name patterns, such as "### *" for "057 Rewards".
+	HoldingFolders []string    `json:"holdingFolders,omitempty"`
+	Web            *WebOptions `json:"web,omitempty"`
 }
+
+// DefaultHoldingFolder matches a folder whose name starts with three digits and a space.
+const DefaultHoldingFolder = "### *"
+
 type Job struct {
 	JobDraft
 	ID                string     `json:"id"`
@@ -166,6 +177,8 @@ type PreviewAction struct {
 	Reason       string `json:"reason"`
 	Bytes        *int64 `json:"bytes"`
 	Overwrites   bool   `json:"overwrites"`
+	// From is where a file to be moved is kept now.
+	From string `json:"from,omitempty"`
 }
 type Counts struct {
 	Files      *int   `json:"files"`
@@ -173,6 +186,11 @@ type Counts struct {
 	Overwrites *int   `json:"overwrites"`
 	Deletions  int    `json:"deletions"`
 	Unchanged  int    `json:"unchanged"`
+	// Moves are files already held that go to another folder. Duplicates are files
+	// already held that are therefore left out. Both are zero unless the job keeps
+	// each file once.
+	Moves      int `json:"moves,omitempty"`
+	Duplicates int `json:"duplicates,omitempty"`
 }
 type Preview struct {
 	ID        string              `json:"id"`
@@ -237,6 +255,8 @@ type FileOutcome struct {
 	Bytes        int64  `json:"bytes"`
 	SHA256       string `json:"sha256,omitempty"`
 	Message      string `json:"message,omitempty"`
+	// From is where a moved file was before.
+	From string `json:"from,omitempty"`
 }
 type Run struct {
 	ID         string     `json:"id"`
@@ -251,9 +271,11 @@ type Run struct {
 	FinishedAt *time.Time `json:"finishedAt,omitempty"`
 	Files      int        `json:"files"`
 	Bytes      int64      `json:"bytes"`
-	Progress   *Progress  `json:"progress,omitempty"`
-	Error      string     `json:"error,omitempty"`
-	Warnings   []string   `json:"warnings"`
+	// Moved counts files that were already held and went to another folder.
+	Moved    int       `json:"moved,omitempty"`
+	Progress *Progress `json:"progress,omitempty"`
+	Error    string    `json:"error,omitempty"`
+	Warnings []string  `json:"warnings"`
 }
 type RunDetail struct {
 	Run
@@ -467,6 +489,22 @@ func (j *JobDraft) Defaults(zone string) {
 	}
 	if j.Provider != "drive" {
 		j.ExportGoogle = false
+		// Only Google Drive gives the checksum that proves two files are the same.
+		j.KeepOnce = false
+	}
+	patterns := []string{}
+	for _, pattern := range j.HoldingFolders {
+		if pattern = strings.TrimSpace(pattern); pattern != "" && !slices.Contains(patterns, pattern) {
+			patterns = append(patterns, pattern)
+		}
+	}
+	switch {
+	case !j.KeepOnce:
+		j.HoldingFolders = nil
+	case len(patterns) == 0:
+		j.HoldingFolders = []string{DefaultHoldingFolder}
+	default:
+		j.HoldingFolders = patterns
 	}
 	if j.Provider == "web" && j.Web == nil {
 		j.Web = &WebOptions{}
@@ -498,6 +536,14 @@ func (j JobDraft) Validate(roots []Root) map[string]string {
 	}
 	if j.IssueMonth != "" && !monthPattern.MatchString(j.IssueMonth) {
 		fields["issueMonth"] = "Use YYYY-MM."
+	}
+	if len(j.HoldingFolders) > 50 {
+		fields["holdingFolders"] = "Enter at most 50 folder names."
+	}
+	for _, pattern := range j.HoldingFolders {
+		if len(pattern) > 200 || strings.ContainsAny(pattern, `/\`) {
+			fields["holdingFolders"] = "Enter folder names of at most 200 characters, one per line, without a slash."
+		}
 	}
 	if strings.HasPrefix(j.RelativeDestination, "//") {
 		fields["relativeDestination"] = "Enter only the folder inside the storage location, without the server and share name."

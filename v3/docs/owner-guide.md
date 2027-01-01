@@ -197,6 +197,30 @@ Sheets become Excel. They are compared by date only and saved again when the ori
 changes, also over a copy you edited. Google gives no checksum for them, and it refuses
 documents over 10 MB; those are listed as skipped in the run.
 
+Some sources list one file in several folders, for example once in a folder for the month
+and once in the folder it belongs in. Tick **Keep each file once** in a Google Drive job so
+that a file the job already has is not downloaded a second time:
+
+- **Holding folders** are the folders at the top of the source that hold files only until
+  they are filed elsewhere. Give their names, one per line. `#` is any digit and `*` any
+  text, so the default `### *` matches "057 Rewards".
+- A new file in a holding folder that the job already has anywhere is left out. The preview
+  counts these as "Left out, already here" and does not list them.
+- A new file outside a holding folder is moved there from where the job has it, if that is
+  a holding folder or a path the source no longer lists. Nothing is downloaded. The preview
+  lists each move with the path it comes from.
+- A file the source still lists outside a holding folder stays where it is, and the new one
+  is downloaded beside it.
+
+Two files count as the same only when Google's checksum equals that of the file on the
+server, which FileBridge reads once and then remembers. A name or a size alone never counts,
+so a file you changed or unpacked is never moved and never stands in for a download. A move
+copies nothing: the file gets its new name first and loses the old one after, so a stop in
+between leaves it under both names and the next start finishes the move. If the file cannot
+be moved, for example because the new folder is on another disk, it is downloaded instead,
+the old one stays, and the run says so under Warnings. Empty folders are left in place,
+and so is an old name FileBridge is not allowed to remove.
+
 FileBridge's folders and files belong to the user it runs as (`PUID`/`PGID`), with the open
 rights (777 and 666) that Unraid's own tools set. So anyone your share settings let in can
 also change, move and delete them over the network.
@@ -438,7 +462,9 @@ stop the engine and ask.
 ## What 3.0 does not do
 
 - It performs no mirroring/deletion. Drive replacement needs an approved exact prior
-  version; web jobs never overwrite differing existing bytes.
+  version; web jobs never overwrite differing existing bytes. A job set to keep each file
+  once moves files it already has; it removes no file, and it does not tidy up copies that
+  were downloaded before the option was on.
 - It does not bypass site sign-in or membership. Authenticated worker profiles are
   sensitive; enter site credentials only in the private browser flow.
 - It does not import 2.0.1 jobs or settings, and it must never be pointed at 2.0.1's

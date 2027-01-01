@@ -55,6 +55,8 @@ function outcomeText(outcome: FileOutcome): string {
   switch (outcome.state) {
     case 'downloaded':
       return 'Downloaded'
+    case 'moved':
+      return 'Moved'
     case 'unchanged':
       return 'Unchanged'
     case 'skipped':
@@ -66,7 +68,7 @@ function outcomeText(outcome: FileOutcome): string {
 
 function outcomeTone(outcome: FileOutcome): Tone {
   if (outcome.state === 'failed') return 'bad'
-  if (outcome.state === 'downloaded') return 'ok'
+  if (outcome.state === 'downloaded' || outcome.state === 'moved') return 'ok'
   return 'muted'
 }
 
@@ -198,6 +200,10 @@ onBeforeUnmount(() => {
         <dd>{{ formatDateTime(run.finishedAt) }}</dd>
         <dt>Files</dt>
         <dd>{{ run.files.toLocaleString() }}</dd>
+        <template v-if="run.moved">
+          <dt>Moved</dt>
+          <dd>{{ run.moved.toLocaleString() }}, already here and not downloaded again</dd>
+        </template>
         <dt>Size</dt>
         <dd>{{ formatBytes(run.bytes) }}</dd>
         <template v-if="run.progress && active">
@@ -226,6 +232,12 @@ onBeforeUnmount(() => {
             >
               <td class="path-cell mono">
                 <PathText :path="outcome.relativePath" />
+                <div
+                  v-if="outcome.from"
+                  class="sub"
+                >
+                  <PathText :path="'from ' + outcome.from" />
+                </div>
               </td>
               <td :class="'tone-' + outcomeTone(outcome)">
                 {{ outcomeText(outcome) }}

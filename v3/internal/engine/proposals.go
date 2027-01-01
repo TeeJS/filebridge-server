@@ -70,7 +70,9 @@ func (e *Engine) planPreview(ctx context.Context, p auth.Principal, jobID, scope
 		if draft, err = withFilterGroups(ctx, e.State, draft); err != nil {
 			return drive.Plan{}, nil, err
 		}
-		planned, err := drive.PlanDrive(e.driveProgress(ctx, jobID), e.folderSource(draft.Provider), root, draft, folderID, key, runDate)
+		planCtx, remember := e.keepOnceMemory(e.driveProgress(ctx, jobID), jobID, draft)
+		planned, err := drive.PlanDrive(planCtx, e.folderSource(draft.Provider), root, draft, folderID, key, runDate)
+		remember()
 		return planned, nil, err
 	}
 	if err := e.claimWebPreview(ctx, p, jobID, scope); err != nil {
@@ -193,7 +195,7 @@ func (e *Engine) previewNow(ctx context.Context, p auth.Principal, jobID string,
 		// The agent that asked applies it itself, and needs nobody's decision.
 		view.ExpiresAt = now.Add(30 * time.Minute)
 	}
-	saved := proposalRecord{View: view, Job: draft, ActorID: p.CredentialID, InputHash: hash, RunDate: runDate, Scheduled: p.Role == "system", PlanFiles: len(planned.Copies), PlanErrors: len(planned.Errors), Overrides: !sameDraft(draft, job.View.JobDraft) && !withinAutonomy(job.View.JobDraft, draft)}
+	saved := proposalRecord{View: view, Job: draft, ActorID: p.CredentialID, InputHash: hash, RunDate: runDate, Scheduled: p.Role == "system", PlanFiles: len(planned.Copies) + len(planned.Moves), PlanErrors: len(planned.Errors), Overrides: !sameDraft(draft, job.View.JobDraft) && !withinAutonomy(job.View.JobDraft, draft)}
 	saved.RootBinding = binding
 	if web != nil {
 		saved.RuleID, saved.RuleHash = web.Rule.ID, web.RuleHash
