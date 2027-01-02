@@ -215,3 +215,38 @@ func TestMoveWhoseOldNameStaysIsStillAMove(t *testing.T) {
 		t.Fatalf("nothing is left to recover, yet %+v", pending)
 	}
 }
+
+// Only a file's owner may set its date. A file someone else copied in is moved all the
+// same, and one that already has the source's date needs nothing set.
+func TestMoveLeavesADateThatIsAlreadyRight(t *testing.T) {
+	for name, apart := range map[string]time.Duration{"the same": 0, "a second apart": time.Second} {
+		t.Run(name, func(t *testing.T) {
+			w, _, _ := setup(t)
+			w.times = func(*os.Root, string, time.Time, time.Time) error { return errors.New("operation not permitted") }
+			spec := held(t, w, "056 Rewards/helmet.zip", "Cyberpunk/helmet.zip", "helmet")
+			spec.ModifiedAt = spec.Modified.Add(apart)
+			result, err := w.Move(context.Background(), spec)
+			if err != nil || result.DateNotSet {
+				t.Fatalf("the move should succeed with nothing to report: %+v %v", result, err)
+			}
+			assertContents(t, w.Root, "Cyberpunk/helmet.zip", "helmet")
+			missing(t, w, "056 Rewards/helmet.zip")
+		})
+	}
+}
+
+func TestMoveSaysWhenTheDateCouldNotBeSet(t *testing.T) {
+	w, _, j := setup(t)
+	w.times = func(*os.Root, string, time.Time, time.Time) error { return errors.New("operation not permitted") }
+	spec := held(t, w, "056 Rewards/helmet.zip", "Cyberpunk/helmet.zip", "helmet")
+	spec.ModifiedAt = spec.Modified.Add(-time.Hour)
+	result, err := w.Move(context.Background(), spec)
+	if err != nil || !result.DateNotSet {
+		t.Fatalf("the move should succeed and say its date was not set: %+v %v", result, err)
+	}
+	assertContents(t, w.Root, "Cyberpunk/helmet.zip", "helmet")
+	missing(t, w, "056 Rewards/helmet.zip")
+	if item := j.items[result.IntentID]; item.State != "cleaned" || item.Outcome != "moved" {
+		t.Fatalf("unexpected final intent: %+v", item)
+	}
+}

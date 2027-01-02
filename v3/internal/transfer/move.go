@@ -14,6 +14,10 @@ import (
 	"github.com/TeeJS/filebridge-server/v3/internal/pathguard"
 )
 
+// SameDate is how far a file's date may be from the source's and still count as the
+// same when a job compares dates.
+const SameDate = 2 * time.Second
+
 // MoveSpec names a file already at the destination and the path it goes to.
 type MoveSpec struct {
 	RunID, RootID, From, To string
@@ -131,9 +135,16 @@ func (w *Writer) Move(ctx context.Context, spec MoveSpec) (out Result, err error
 		_ = w.save(closing, &i)
 		return out, fmt.Errorf("the file could not be given its new path without copying it: %w", err)
 	}
-	if !spec.ModifiedAt.IsZero() {
-		if err := setTimes(w.Root, spec.To, time.Now(), spec.ModifiedAt); err != nil {
-			out.Warnings = append(out.Warnings, "file moved, but source timestamp could not be set")
+	// A file that already has the source's date is left as it is. Only a file's owner may
+	// set its date, and a held file may have been put there by somebody else.
+	if !spec.ModifiedAt.IsZero() && !before.ModTime().Equal(spec.ModifiedAt) {
+		times := w.times
+		if times == nil {
+			times = setTimes
+		}
+		if err := times(w.Root, spec.To, time.Now(), spec.ModifiedAt); err != nil {
+			apart := spec.ModifiedAt.Sub(before.ModTime())
+			out.DateNotSet = apart > SameDate || apart < -SameDate
 		}
 	}
 	if err := syncParent(w.Root, spec.To); err != nil && !w.warnedDirectorySync.Swap(true) {

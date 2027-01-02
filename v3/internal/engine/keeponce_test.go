@@ -253,3 +253,15 @@ func TestStartupCountsAMoveThatWasMadeBeforeTheEngineStopped(t *testing.T) {
 		e.Stop()
 	}
 }
+
+func TestAMoveWhoseDateCouldNotBeSetIsMarkedAndCountedOnce(t *testing.T) {
+	if got := movedOutcome("056 Rewards/helmet.zip", "Cyberpunk/helmet.zip", 6, false); got.State != "moved" || got.Message != "" || got.From != "056 Rewards/helmet.zip" {
+		t.Fatalf("a plain move carries no note: %+v", got)
+	}
+	if got := movedOutcome("056 Rewards/helmet.zip", "Cyberpunk/helmet.zip", 6, true); got.State != "moved" || !strings.Contains(got.Message, "date") {
+		t.Fatalf("the file should say its date was not set: %+v", got)
+	}
+	if one, many := undatedWarning(1), undatedWarning(68); !strings.HasPrefix(one, "1 moved file ") || !strings.HasPrefix(many, "68 moved files ") {
+		t.Fatalf("unexpected warnings: %q %q", one, many)
+	}
+}
