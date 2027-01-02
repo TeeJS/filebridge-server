@@ -118,6 +118,8 @@ type Result struct {
 	Bytes    int64    `json:"bytes"`
 	SHA256   string   `json:"sha256"`
 	Warnings []string `json:"warnings,omitempty"`
+	// DateNotSet says a moved file keeps a date that is not the source's.
+	DateNotSet bool `json:"dateNotSet,omitempty"`
 }
 
 type Writer struct {
@@ -141,6 +143,7 @@ type Writer struct {
 	rename func(*os.Root, string, string) error
 	link   func(*os.Root, string, string) error
 	remove func(*os.Root, string) error
+	times  func(*os.Root, string, time.Time, time.Time) error
 }
 
 // pathLocks lets one write at a time have a destination path.

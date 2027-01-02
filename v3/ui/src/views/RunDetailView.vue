@@ -23,6 +23,15 @@ let timer: ReturnType<typeof setInterval> | null = null
 
 const active = computed(() => run.value !== null && isActive(run.value))
 
+// The same warning for many files is shown once, with how many times it came.
+const warnings = computed(() => {
+  const counts = new Map<string, number>()
+  for (const warning of run.value?.warnings ?? []) {
+    counts.set(warning, (counts.get(warning) ?? 0) + 1)
+  }
+  return [...counts].map(([text, count]) => ({ text, count }))
+})
+
 async function load(): Promise<void> {
   try {
     run.value = await api.run(String(route.params.id), { offset: offset.value, limit: LIMIT })
@@ -181,10 +190,14 @@ onBeforeUnmount(() => {
         <strong>Warnings</strong>
         <ul>
           <li
-            v-for="(warning, index) in run.warnings"
-            :key="index"
+            v-for="warning in warnings"
+            :key="warning.text"
           >
-            {{ warning }}
+            {{ warning.text }}
+            <span
+              v-if="warning.count > 1"
+              class="sub"
+            >({{ warning.count.toLocaleString() }} times)</span>
           </li>
         </ul>
       </div>
@@ -238,6 +251,12 @@ onBeforeUnmount(() => {
                 >
                   <PathText :path="'from ' + outcome.from" />
                 </div>
+                <div
+                  v-if="outcome.from && outcome.message"
+                  class="sub tone-warn"
+                >
+                  {{ outcome.message }}
+                </div>
               </td>
               <td :class="'tone-' + outcomeTone(outcome)">
                 {{ outcomeText(outcome) }}
@@ -246,7 +265,7 @@ onBeforeUnmount(() => {
                 {{ formatBytes(outcome.bytes) }}
               </td>
               <td class="wrap">
-                {{ outcome.message ?? '' }}
+                {{ outcome.from ? '' : outcome.message ?? '' }}
               </td>
             </tr>
             <tr v-if="run.outcomes.items.length === 0">

@@ -942,7 +942,7 @@ func (e *Engine) recoverRuns(ctx context.Context) error {
 				}
 			}
 			if intent.Outcome == "moved" && intent.State == "cleaned" {
-				if err = e.recordOutcome(ctx, r.ID, movedOutcome(intent.From, intent.RelativePath, intent.Bytes)); err != nil {
+				if err = e.recordOutcome(ctx, r.ID, movedOutcome(intent.From, intent.RelativePath, intent.Bytes, false)); err != nil {
 					return err
 				}
 			}

@@ -445,10 +445,10 @@ func diffReason(ctx context.Context, root *os.Root, target string, info os.FileI
 	if compare.Time && !modified.IsZero() {
 		delta := modified.Sub(info.ModTime())
 		if compare.NewerOnly {
-			if delta > 2*time.Second {
+			if delta > transfer.SameDate {
 				return "source newer", nil
 			}
-		} else if delta > 2*time.Second || delta < -2*time.Second {
+		} else if delta > transfer.SameDate || delta < -transfer.SameDate {
 			return "time differs", nil
 		}
 	}

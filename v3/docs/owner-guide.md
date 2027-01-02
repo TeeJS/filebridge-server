@@ -221,6 +221,13 @@ be moved, for example because the new folder is on another disk, it is downloade
 the old one stays, and the run says so under Warnings. Empty folders are left in place,
 and so is an old name FileBridge is not allowed to remove.
 
+A moved file gets the source's date, as a download does. Only a file's owner can set its
+date, so a file that another user put on the server (one you copied in over the network,
+say) keeps the date it had. When that date is already the source's, nothing is wrong and
+nothing is reported. When it differs, the run counts these files once under Warnings and
+marks each one in its list of files; a job that compares dates downloads them again on its
+next run, and from then on they belong to FileBridge's user.
+
 FileBridge's folders and files belong to the user it runs as (`PUID`/`PGID`), with the open
 rights (777 and 666) that Unraid's own tools set. So anyone your share settings let in can
 also change, move and delete them over the network.

@@ -60,8 +60,21 @@ func (e *Engine) keepOnceMemory(ctx context.Context, jobID string, draft model.J
 	}
 }
 
-func movedOutcome(from, to string, bytes int64) model.FileOutcome {
-	return model.FileOutcome{RelativePath: to, State: "moved", Bytes: bytes, From: from}
+func movedOutcome(from, to string, bytes int64, dateNotSet bool) model.FileOutcome {
+	outcome := model.FileOutcome{RelativePath: to, State: "moved", Bytes: bytes, From: from}
+	if dateNotSet {
+		outcome.Message = "Its date could not be set to the source's."
+	}
+	return outcome
+}
+
+// undatedWarning is the one line a run shows for every moved file that kept its own date.
+func undatedWarning(files int) string {
+	what := "files"
+	if files == 1 {
+		what = "file"
+	}
+	return fmt.Sprintf("%d moved %s could not be given the source's date. This happens when another user owns the file. They are marked in the list of files. A job that compares dates downloads them again on its next run.", files, what)
 }
 
 // moveHeld gives the files a job already holds the paths the source now lists them at.
@@ -72,6 +85,12 @@ func (e *Engine) moveHeld(ctx context.Context, cancel context.CancelFunc, run ru
 	id := run.View.ID
 	recording := context.WithoutCancel(ctx)
 	instead := []drive.Copy{}
+	undated := 0
+	defer func() {
+		if undated > 0 {
+			e.addWarnings(recording, id, []string{undatedWarning(undated)})
+		}
+	}()
 	for _, move := range moves {
 		if ctx.Err() != nil {
 			return nil, nil
@@ -93,8 +112,11 @@ func (e *Engine) moveHeld(ctx context.Context, cancel context.CancelFunc, run ru
 		e.Events.Publish(events.Change{Kind: "run", ID: id, JobID: run.View.JobID})
 		result, err := writer.Move(ctx, transfer.MoveSpec{RunID: id, RootID: run.DestinationRootID, From: move.From, To: move.To, Size: move.Size, Modified: move.Modified, ModifiedAt: move.File.ModifiedAt(), RootBinding: run.RootBinding, BeforePublish: func(check context.Context) error { return e.checkPublication(check, run) }})
 		if err == nil {
-			if err = e.recordOutcome(recording, id, movedOutcome(move.From, move.To, result.Bytes)); err != nil {
+			if err = e.recordOutcome(recording, id, movedOutcome(move.From, move.To, result.Bytes, result.DateNotSet)); err != nil {
 				return nil, err
+			}
+			if result.DateNotSet {
+				undated++
 			}
 			if len(result.Warnings) > 0 {
 				e.addWarnings(recording, id, result.Warnings)
